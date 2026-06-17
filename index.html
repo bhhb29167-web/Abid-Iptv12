@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABID IPTV - Premium Live TV Streaming</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Hls.js Library for M3U8 streaming -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    
+    <style>
+        :root {
+            --bg-color: #070913;
+            --primary-glow: #ffd700;
+            --secondary-glow: #00f5ff;
+            --accent-glow: #ff007f;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-color: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d1127;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--primary-glow), var(--secondary-glow));
+            border-radius: 10px;
+        }
+
+        /* 1. INTRO SCREEN STYLING */
+        #intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #101432 0%, #05060f 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease-out, visibility 1s ease-out;
+            overflow: hidden;
+        }
+
+        /* Particle effect inside Intro */
+        #intro-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .intro-title-wrapper {
+            text-align: center;
+            z-index: 10;
+            animation: pulse-glow 2s infinite alternate;
+        }
+
+        .intro-welcome {
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            color: var(--secondary-glow);
+            text-shadow: 0 0 10px var(--secondary-glow);
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+
+        .intro-brand {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            background: linear-gradient(45deg, var(--primary-glow), #ffffff, var(--secondary-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+            animation: slide-up-glow 1.5s cubic-bezier(0.25, 1, 0.50, 1) forwards;
+        }
+
+        .intro-progress-container {
+            width: 250px;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            margin-top: 30px;
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+        }
+
+        .intro-progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow));
+            box-shadow: 0 0 10px var(--secondary-glow);
+            animation: fill-bar 4.5s linear forwards;
+        }
+
+        /* Keyframes for Intro */
+        @keyframes fill-bar {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes pulse-glow {
+            0% { transform: scale(0.98); filter: drop-shadow(0 0 10px rgba(0, 245, 255, 0.3)); }
+            100% { transform: scale(1.02); filter: drop-shadow(0 0 25px rgba(255, 215, 0, 0.6)); }
+        }
+
+        @keyframes slide-up-glow {
+            0% { transform: translateY(50px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        /* 2. MAIN APP INTERFACE */
+        #main-app {
+            opacity: 0;
+            transition: opacity 1s ease-in;
+            padding-bottom: 50px;
+        }
+
+        /* Header Styling */
+        header {
+            background: rgba(13, 17, 39, 0.7);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--card-border);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-img {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            border: 2px solid var(--primary-glow);
+            box-shadow: 0 0 15px var(--primary-glow);
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .logo-img:hover {
+            transform: rotate(360deg);
+        }
+
+        .brand-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(45deg, var(--primary-glow), var(--secondary-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .contact-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 215, 0, 0.08);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            padding: 8px 15px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary-glow);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .contact-info:hover {
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+            background: rgba(255, 215, 0, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .contact-info i {
+            font-size: 1rem;
+            animation: call-shake 1s infinite alternate;
+        }
+
+        @keyframes call-shake {
+            0% { transform: rotate(0); }
+            100% { transform: rotate(15deg); }
+        }
+
+        /* Dynamic Digital Hero Section */
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+            background: radial-gradient(ellipse at center, rgba(26, 31, 64, 0.4) 0%, rgba(7, 9, 19, 0) 70%);
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #ffffff, #a3b2cc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: #8fa0c2;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 30px auto;
+        }
+
+        /* Glowing Animated Search Bar */
+        .search-wrapper {
+            position: relative;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 15px 25px 15px 55px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .search-bar:focus {
+            border-color: var(--secondary-glow);
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 22px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c7d9c;
+            font-size: 1.1rem;
+            transition: color 0.3s ease;
+        }
+
+        .search-bar:focus + i {
+            color: var(--secondary-glow);
+        }
+
+        /* Filter Categories Section */
+        .category-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 10px 5%;
+            margin-bottom: 30px;
+        }
+
+        .category-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: #a3b2cc;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .category-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--secondary-glow);
+            box-shadow: 0 0 15px rgba(0, 245, 255, 0.15);
+            transform: scale(1.05);
+        }
+
+        .category-btn.active {
+            background: linear-gradient(45deg, var(--primary-glow), var(--secondary-glow));
+            color: #000;
+            border: none;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+        }
+
+        /* 3. CHANNEL GRID & CARDS */
+        .channels-section {
+            padding: 0 5%;
+        }
+
+        .channels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 25px;
+        }
+
+        .channel-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        /* Neo Glow Hover Effect */
+        .channel-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(800px circle at var(--x, 0px) var(--y, 0px), rgba(255,215,0,0.06), transparent 40%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .channel-card:hover {
+            transform: translateY(-8px) scale(1.03);
+            border-color: var(--primary-glow);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.15);
+        }
+
+        .channel-logo-wrapper {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 15px auto;
+            border-radius: 50%;
+            padding: 5px;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .channel-logo {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: border-color 0.3s ease;
+        }
+
+        .channel-card:hover .channel-logo {
+            border-color: var(--secondary-glow);
+        }
+
+        /* Play Button Over Logo on Hover */
+        .play-overlay {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.3s ease;
+            color: var(--secondary-glow);
+            font-size: 1.8rem;
+            text-shadow: 0 0 15px var(--secondary-glow);
+        }
+
+        .channel-logo-wrapper:hover .play-overlay {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .channel-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #fff;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .channel-category {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 4px 12px;
+            border-radius: 12px;
+            background: rgba(0, 245, 255, 0.08);
+            color: var(--secondary-glow);
+            border: 1px solid rgba(0, 245, 255, 0.15);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* 4. PREMIUM THEATER THEME VIDEO MODAL */
+        .player-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 6, 15, 0.95);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .player-container {
+            width: 100%;
+            max-width: 900px;
+            background: #0d1024;
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            animation: modal-zoom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes modal-zoom {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .player-header {
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .player-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-glow);
+        }
+
+        .close-player {
+            background: none;
+            border: none;
+            color: #8fa0c2;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-player:hover {
+            color: var(--accent-glow);
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-top: 56.25%; /* 16:9 Aspect Ratio */
+            background: #000;
+        }
+
+        .video-wrapper video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+
+        /* No channel found styling */
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 50px 0;
+            color: #6c7d9c;
+            font-size: 1.2rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            color: #6c7d9c;
+            font-size: 0.9rem;
+            border-top: 1px solid var(--card-border);
+            padding: 25px 0;
+        }
+
+        footer span {
+            color: var(--primary-glow);
+            font-weight: bold;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .intro-brand {
+                font-size: 2.5rem;
+            }
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .hero h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. INTRO SCREEN -->
+    <div id="intro-screen">
+        <canvas id="intro-particles"></canvas>
+        <div class="intro-title-wrapper">
+            <div class="intro-welcome">Welcome To</div>
+            <div class="intro-brand">Abid IPTV</div>
+            <div class="intro-progress-container">
+                <div class="intro-progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MAIN APPLICATION -->
+    <div id="main-app">
+        <!-- Header -->
+        <header>
+            <div class="logo-section">
+                <img class="logo-img" src="https://i.postimg.cc/mr4wmZLG/image-20.jpg" alt="Abid IPTV Logo">
+                <div class="brand-name">ABID IPTV</div>
+            </div>
+            <a href="tel:+8809678752293" style="text-decoration: none;">
+                <div class="contact-info">
+                    <i class="fa-solid fa-phone"></i>
+                    <span>Contract : +8809678752293</span>
+                </div>
+            </a>
+        </header>
+
+        <!-- Hero Section -->
+        <div class="hero">
+            <h1>স্মার্ট লাইভ স্ট্রিমিং অভিজ্ঞতা</h1>
+            <p>আপনার পছন্দের দেশী-বিদেশী সকল চ্যানেল এখন এক ক্লিকেই সম্পূর্ণ বাফারিং-মুক্ত উপভোগ করুন ডিজিটাল কোয়ালিটিতে।</p>
+            
+            <!-- Live Search -->
+            <div class="search-wrapper">
+                <input type="text" id="search-input" class="search-bar" placeholder="আপনার প্রিয় চ্যানেলটি খুঁজুন...">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="category-container" id="category-filters">
+            <button class="category-btn active" data-category="all">All Channels</button>
+            <button class="category-btn" data-category="News">News</button>
+            <button class="category-btn" data-category="Entertainment">Entertainment</button>
+            <button class="category-btn" data-category="Sports">Sports</button>
+            <button class="category-btn" data-category="Kids">Kids</button>
+            <button class="category-btn" data-category="Music">Music</button>
+            <button class="category-btn" data-category="Movie">Movie</button>
+            <button class="category-btn" data-category="মহিলা এন্টারটেইনমেন্ট">মহিলা এন্টারটেইনমেন্ট</button>
+        </div>
+
+        <!-- Channel Grid -->
+        <div class="channels-section">
+            <div class="channels-grid" id="channels-grid">
+                <!-- Javascript will inject channels here -->
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2026 <span>ABID IPTV</span>. All Rights Reserved. Crafted for Ultimate Experience.</p>
+        </footer>
+    </div>
+
+    <!-- 3. LIVE PLAYER MODAL -->
+    <div class="player-modal" id="player-modal">
+        <div class="player-container">
+            <div class="player-header">
+                <span class="player-title" id="player-title">Now Streaming</span>
+                <button class="close-player" id="close-player"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="video-wrapper">
+                <video id="video-element" controls autoplay playsinline></video>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Channel Data Array
+        const channels = [
+            {
+                name: "Atn News",
+                category: "News",
+                logo: "https://tstatic.akash-go.com/cms-ui/images/custom-content/1739962961772.png",
+                stream: "https://owrcovcrpy.gpcdn.net/bpk-tv/1716/output/index.m3u8"
+            },
+            {
+                name: "Independent Tv",
+                category: "News",
+                logo: "https://tstatic.akash-go.com/cms-ui/images/custom-content/1778087037971.png",
+                stream: "https://owrcovcrpy.gpcdn.net/bpk-tv/1704/output/index.m3u8"
+            },
+            {
+                name: "Chanel S",
+                category: "Entertainment",
+                logo: "https://i.postimg.cc/fbh89hL7/images-(2).png",
+                stream: "https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI/chsukoff.stream/live-orgin/chsukoff.stream/chunks.m3u8?nimblesessionid=1067583745"
+            },
+            {
+                name: "FIFA",
+                category: "Sports",
+                logo: "https://i.postimg.cc/661Rm2z8/image.png",
+                stream: "https://37b4c228.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWZyX0ZJRkFQbHVzRnJlbmNoX0hMUw/6f5437c5-e015-4754-8476-c8c6d27d3a55/1.m3u8"
+            },
+            {
+                name: "SRK Tv",
+                category: "Kids",
+                logo: "https://tstatic.akash-go.com/cms-ui/images/custom-content/1746005940155.png",
+                stream: "https://srknowapp.ncare.live/srktvhlswodrm/srktv.stream/playlist.m3u8"
+            },
+            {
+                name: "B Tv",
+                category: "News",
+                logo: "https://tstatic.akash-go.com/cms-ui/images/custom-content/1778082545894.png",
+                stream: "https://owrcovcrpy.gpcdn.net/bpk-tv/1709/output/index.m3u8"
+            },
+            {
+                name: "Green Tv",
+                category: "Entertainment",
+                logo: "https://i.postimg.cc/h45W7fqX/images-(10).jpg",
+                stream: "https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/greentv.stream/live-orgin/greentv.stream/playlist.m3u8"
+            },
+            {
+                name: "Mr. Bean",
+                category: "Kids",
+                logo: "https://i.postimg.cc/4x5Tyw43/images-(11).jpg",
+                stream: "https://amg00627-amg00627c29-rakuten-it-3989.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanitcc-rakutenit/playlist.m3u8"
+            },
+            {
+                name: "Tom And Jerry",
+                category: "Kids",
+                logo: "https://i.postimg.cc/Yq65D8W2/images-(14).jpg",
+                stream: "https://live20.bozztv.com/giatvplayout7/giatv-208314/tracks-v1a1/mono.ts.m3u8"
+            },
+            {
+                name: "Gopal Bhar",
+                category: "Kids",
+                logo: "https://i.postimg.cc/K8NyjQcc/images-(13).jpg",
+                stream: "https://live20.bozztv.com/giatvplayout7/giatv-209611/tracks-v1a1/mono.ts.m3u8"
+            },
+            {
+                name: "RTV News",
+                category: "News",
+                logo: "https://tstatic.akash-go.com/cms-ui/images/custom-content/1739962961772.png",
+                stream: "https://owrcovcrpy.gpcdn.net/bpk-tv/1706/output/index.m3u8"
+            },
+            {
+                name: "Chanel 9",
+                category: "Entertainment",
+                logo: "https://tstatic.akash-go.com/cms-ui/images/custom-content/1770188008067.png",
+                stream: "https://owrcovcrpy.gpcdn.net/bpk-tv/1729/output/index.m3u8"
+            },
+            {
+                name: "Chanel I",
+                category: "News",
+                logo: "https://tstatic.akash-go.com/cms-ui/images/custom-content/1740567626692.png",
+                stream: "https://owrcovcrpy.gpcdn.net/bpk-tv/1723/output/index.m3u8"
+            },
+            {
+                name: "Bangla Vision",
+                category: "Entertainment",
+                logo: "https://tstatic.akash-go.com/cms-ui/images/custom-content/1735561344354.png",
+                stream: "https://owrcovcrpy.gpcdn.net/bpk-tv/1715/output/index.m3u8"
+            },
+            {
+                name: "N Tv",
+                category: "Entertainment",
+                logo: "https://tstatic.akash-go.com/cms-ui/images/custom-content/1735560841094.png",
+                stream: "https://owrcovcrpy.gpcdn.net/bpk-tv/1701/output/index.m3u8"
+            },
+            {
+                name: "Enter10 Bangla",
+                category: "মহিলা এন্টারটেইনমেন্ট",
+                logo: "https://i.postimg.cc/VNFSVZT9/images-(8).jpg",
+                stream: "https://live-bangla.akamaized.net/liveabr/pub-iobanglakp3sff/live_720p/chunks.m3u8"
+            },
+            {
+                name: "Ekushe Tv",
+                category: "News",
+                logo: "https://s4.gifyu.com/images/image534fa27d7683f33d.png",
+                stream: "http://210.4.72.204/hls-live/livepkgr/_definst_/liveevent/livestream3.m3u8"
+            },
+            {
+                name: "Deepto Tv",
+                category: "Entertainment",
+                logo: "https://i.postimg.cc/9fSDrc14/images-(9).jpg",
+                stream: "https://byphdgllyk.gpcdn.net/hls/deeptotv/0_1/index.m3u8"
+            },
+            {
+                name: "Maasranga Tv",
+                category: "News",
+                logo: "https://static.wikia.nocookie.net/etv-gspn-bangla/images/a/a3/Maasranga_TV_HD_logo.png",
+                stream: "https://owrcovcrpy.gpcdn.net/bpk-tv/1722/output/index.m3u8"
+            },
+            {
+                name: "Chanel 1",
+                category: "News",
+                logo: "https://i.postimg.cc/jq3F2mrq/images-(1).png",
+                stream: "https://app24.jagobd.com.bd/c3VydmVyX8RpbEU9Mi8xNy8yMFDEEHGcfRgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcEdsEfeDeKiNkVN3PTOmdFseWRtaW51aiPhnPTI2/channel1bd.stream/tracks-v1a1/mono.m3u8"
+            },
+            {
+                name: "Somoy Tv",
+                category: "News",
+                logo: "https://tstatic.akash-go.com/cms-ui/images/custom-content/1735560559088.png",
+                stream: "http://172.32.1.88:1935/tvprogram/SOMOY-TV/playlist.m3u8"
+            },
+            {
+                name: "Jamuna Tv",
+                category: "News",
+                logo: "https://tstatic.akash-go.com/cms-ui/images/custom-content/1735560213832.png",
+                stream: "https://owrcovcrpy.gpcdn.net/bpk-tv/1701/output/index.m3u8"
+            },
+            {
+                name: "Chanel 24",
+                category: "News",
+                logo: "https://tstatic.akash-go.com/cms-ui/images/custom-content/1735556516924.png",
+                stream: "https://owrcovcrpy.gpcdn.net/bpk-tv/1703/output/index.m3u8"
+            },
+            {
+                name: "71 Tv",
+                category: "News",
+                logo: "https://tstatic.akash-go.com/cms-ui/images/custom-content/1739963327549.png",
+                stream: "https://owrcovcrpy.gpcdn.net/bpk-tv/1705/output/index.m3u8"
+            },
+            {
+                name: "Motu Patlu",
+                category: "Kids",
+                logo: "https://i.postimg.cc/3xBHN9rJ/images-(12).jpg",
+                stream: "https://live20.bozztv.com/giatvplayout7/giatv-209622/tracks-v1a1/mono.ts.m3u8"
+            },
+            {
+                name: "Doremon Tv",
+                category: "Kids",
+                logo: "https://i.postimg.cc/52jmQ2bX/images-(15).jpg",
+                stream: "https://live20.bozztv.com/giatvplayout7/giatv-209902/tracks-v1a1/mono.ts.m3u8"
+            },
+            {
+                name: "G-Serise",
+                category: "Movie",
+                logo: "https://i.postimg.cc/FRnrRpZs/images-(16).jpg",
+                stream: "https://vods2.aynaott.com/gseriesDrama/tracks-v1a1/mono.ts.m3u8"
+            },
+            {
+                name: "Animal Planet",
+                category: "News",
+                logo: "https://i.postimg.cc/k4PZybgv/images-(17).jpg",
+                stream: "https://tiger-hub.vercel.app@vodzong.mjunoon.tv:8087/streamtest/Animal-Planet-158-3/playlist.m3u8"
+            },
+            {
+                name: "Cartoon",
+                category: "Kids",
+                logo: "https://i.postimg.cc/63kvqCtG/images-(18).jpg",
+                stream: "https://newidco-kidspangtv-1-us.roku.wurl.tv/1200.m3u8"
+            },
+            {
+                name: "Star Sports 1",
+                category: "Sports",
+                logo: "https://i.postimg.cc/3w6yf2yn/images-(19).jpg",
+                stream: "http://41.205.93.154/STARSPORTS1/tracks-v1a1/mono.m3u8"
+            },
+            {
+                name: "Batul The Great",
+                category: "Kids",
+                logo: "https://i.postimg.cc/15H8hknt/images-(20).jpg",
+                stream: "https://live20.bozztv.com/giatvplayout7/giatv-209869/tracks-v1a1/mono.ts.m3u8"
+            },
+            {
+                name: "Colors Bangla",
+                category: "মহিলা এন্টারটেইনমেন্ট",
+                logo: "https://i.postimg.cc/brRwPnJr/images-(21).jpg",
+                stream: "https://yupptvcatchupire.yuppcdn.net/preview/colorsbanglahd/800.m3u8"
+            },
+            {
+                name: "Music India",
+                category: "Music",
+                logo: "https://i.postimg.cc/nLQVzgzq/images-(22).jpg",
+                stream: "http://103.175.73.12:8080/live/158/158_0.m3u8"
+            },
+            {
+                name: "Only Music",
+                category: "Music",
+                logo: "https://i.postimg.cc/Dyy2s802/images-(23).jpg",
+                stream: "https://cdn-4.pishow.tv/live/1143/1143_0.m3u8"
+            },
+            {
+                name: "Ek Tv",
+                category: "News",
+                logo: "https://i.postimg.cc/FHwm2pZB/images-(24).jpg",
+                stream: "http://103.175.73.12:8080/live/256/256_0.m3u8"
+            },
+            {
+                name: "Win Sports",
+                category: "Sports",
+                logo: "https://i.postimg.cc/SNjBk8jT/images-(25).jpg",
+                stream: "https://1nyaler.streamhostingcdn.top/stream/32/index.m3u8"
+            },
+            {
+                name: "FIFA 2",
+                category: "Sports",
+                logo: "https://i.postimg.cc/661Rm2z8/image.png",
+                stream: "https://1nyaler.streamhostingcdn.top/stream/32/index.m3u8"
+            },
+            {
+                name: "FIFA 3",
+                category: "Sports",
+                logo: "https://i.postimg.cc/661Rm2z8/image.png",
+                stream: "https://dfr80qz435crc.cloudfront.net/MNOP/Amagi/Caze/Caze_TV_BR/1080p-vtt/index.m3u8"
+            },
+            {
+                name: "Other Sports",
+                category: "Sports",
+                logo: "https://i.postimg.cc/xCpcNMQw/images-(26).jpg",
+                stream: "https://rakutenaa-mainstreammediafreesportsintl-rakuten-t7dc0.amagi.tv/ts-eu-w1-n2/playlist/rakutenAA-mainstreammediafreesportsintl-rakuten/cb543d1e786c648c9cd43d67d9ef42a5f9ac53fc087a8d6933fb4b926bc10f41f9e5af86a540ff1902cb5d81385e7d505d6cdb7ba31403c7dd7ab82371254b2085f9c91ad8871009b2da0f2334b37a1c48ee7f5590790645dceb31019172e02a525dbb5f2e1e19a58924d16a4299d951de6f5edefe863e206d2b05c01506faa440a3ef9205078731f4ae1d4c9d3145f98545cedc02b981d14be31cd42fad418df1a1dd8252db999460ae49b1624b1c717f98d47dca9a0efb8ccd6869d12079404f18bea5c3a9036a831e1709adad99ba35fa16fc6144eb145f2e94b135e612ae29c02ba6ef49acacbfda51494bcbae394014d02e2417994f579c75f2a393b61bc552de661d63c16cd323694ff8466525f6a236ecd8078db5621c78e49853928ebb8ce1f2e222268bfbb596c96e382b470c038d5ce8fc07bf788d28f89c5349583c916b83f28d5c8e7e492cbf46180f2e253bf3b1aa90d60f74ee681a51e95a6c3a6f96ad196366ec21f59b7339c7764acd1934f54d2ddb02ddb628e7a8d2e1466ae5858770d257bde55982b620bc64305d4d82d91d0e0b1e2d80bc36547e299317ad93ebf1670505dbf2cfd5c94777526a401c5fdda2af5bb3baed055156cd5a2d65343712950fd9209f21430f36c25187e25934a60e3322eba2700c0e34d898ffd6d081920ae72e868fd0362d325566fd0004206fc1bfc20cae6f052d2c2fed650362b303484de391bb87c8d01489f602983d63186ec08271730c537f6e0fe1f75afa66b0c34ee9d9a671c3ed841e40c50cab0e1e9bdabe39aa0de04493d721cc2c2eea39c949cdc2b46d3c41c1dc21a8/52/1920x1080_6046040/index.m3u8"
+            }
+        ];
+
+        // 1. INTRO SYSTEM & DUST PARTICLES
+        const canvas = document.getElementById('intro-particles');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+
+        function setCanvasSize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        setCanvasSize();
+        window.addEventListener('resize', setCanvasSize);
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = Math.random() * 1.5 - 0.75;
+                this.speedY = Math.random() * -1.5 - 0.5;
+                this.color = Math.random() > 0.5 ? '#ffd700' : '#00f5ff';
+                this.alpha = Math.random();
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.y < 0) {
+                    this.y = canvas.height;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = this.color;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function initParticles() {
+            for (let i = 0; i < 70; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particlesArray.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+
+        // 5-Seconds Transition to Main App
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const intro = document.getElementById('intro-screen');
+                const mainApp = document.getElementById('main-app');
+                
+                intro.style.opacity = '0';
+                intro.style.visibility = 'hidden';
+                
+                mainApp.style.display = 'block';
+                setTimeout(() => {
+                    mainApp.style.opacity = '1';
+                }, 50);
+            }, 5000); // 5 Seconds Intro Duration
+        });
+
+        // 2. CORE WEBSITE FUNCTIONALITY
+        const channelsGrid = document.getElementById('channels-grid');
+        const searchInput = document.getElementById('search-input');
+        const filterContainer = document.getElementById('category-filters');
+        
+        let currentCategory = 'all';
+        let searchQuery = '';
+
+        // Render Channels Function
+        function renderChannels() {
+            channelsGrid.innerHTML = '';
+            
+            const filtered = channels.filter(channel => {
+                const matchesCategory = (currentCategory === 'all' || channel.category === currentCategory);
+                const matchesSearch = channel.name.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                channelsGrid.innerHTML = `<div class="no-results"><i class="fa-solid fa-circle-exclamation" style="font-size: 2.5rem; color: #ff007f; margin-bottom: 15px;"></i><br>দুঃখিত, কোনো চ্যানেল খুঁজে পাওয়া যায়নি!</div>`;
+                return;
+            }
+
+            filtered.forEach(channel => {
+                const card = document.createElement('div');
+                card.className = 'channel-card';
+                card.innerHTML = `
+                    <div class="channel-logo-wrapper">
+                        <img class="channel-logo" src="${channel.logo}" alt="${channel.name}" onerror="this.src='https://i.postimg.cc/mr4wmZLG/image-20.jpg'">
+                        <div class="play-overlay">
+                            <i class="fa-solid fa-play"></i>
+                        </div>
+                    </div>
+                    <div class="channel-name">${channel.name}</div>
+                    <span class="channel-category">${channel.category}</span>
+                `;
+                
+                // Track mouse position for golden radial glow
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    card.style.setProperty('--x', `${x}px`);
+                    card.style.setProperty('--y', `${y}px`);
+                });
+
+                card.addEventListener('click', () => {
+                    openPlayer(channel.name, channel.stream);
+                });
+
+                channelsGrid.appendChild(card);
+            });
+        }
+
+        // Search Filter Event
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderChannels();
+        });
+
+        // Category Filter Click Event
+        filterContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('category-btn')) {
+                document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                currentCategory = e.target.getAttribute('data-category');
+                renderChannels();
+            }
+        });
+
+        // Initialize Rendering
+        renderChannels();
+
+        // 3. VIDEO PLAYER LOGIC (Hls.js Integration)
+        const playerModal = document.getElementById('player-modal');
+        const playerTitle = document.getElementById('player-title');
+        const videoElement = document.getElementById('video-element');
+        const closePlayerBtn = document.getElementById('close-player');
+        let hlsInstance = null;
+
+        function openPlayer(name, streamUrl) {
+            playerTitle.textContent = "Streaming: " + name;
+            playerModal.style.display = 'flex';
+
+            // Clean previous stream if any
+            if (hlsInstance) {
+                hlsInstance.destroy();
+                hlsInstance = null;
+            }
+            videoElement.src = '';
+
+            // HLS Streaming mechanism
+            if (Hls.isSupported()) {
+                hlsInstance = new Hls({
+                    maxMaxBufferLength: 10,
+                    enableWorker: true
+                });
+                hlsInstance.loadSource(streamUrl);
+                hlsInstance.attachMedia(videoElement);
+                hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+                    videoElement.play().catch(e => console.log("Auto-play blocked by browser."));
+                });
+                hlsInstance.on(Hls.Events.ERROR, function (event, data) {
+                    if (data.fatal) {
+                        switch (data.type) {
+                            case Hls.ErrorTypes.NETWORK_ERROR:
+                                console.log("Network error, trying to recover...");
+                                hlsInstance.startLoad();
+                                break;
+                            case Hls.ErrorTypes.MEDIA_ERROR:
+                                console.log("Media error, trying to recover...");
+                                hlsInstance.recoverMediaError();
+                                break;
+                            default:
+                                console.log("Cannot play stream.");
+                                break;
+                        }
+                    }
+                });
+            } else if (videoElement.canPlayType('application/vnd.apple.mpegurl')) {
+                // native fallback for iOS Safari
+                videoElement.src = streamUrl;
+                videoElement.addEventListener('loadedmetadata', () => {
+                    videoElement.play();
+                });
+            } else {
+                alert("আপনার ব্রাউজারটি HLS লাইভ স্ট্রিমিং সাপোর্ট করে না। দয়া করে Google Chrome বা Microsoft Edge ব্যবহার করুন।");
+            }
+        }
+
+        // Close Player Modal Function
+        function closePlayer() {
+            playerModal.style.display = 'none';
+            videoElement.pause();
+            if (hlsInstance) {
+                hlsInstance.destroy();
+                hlsInstance = null;
+            }
+            videoElement.src = '';
+        }
+
+        closePlayerBtn.addEventListener('click', closePlayer);
+        playerModal.addEventListener('click', (e) => {
+            if (e.target === playerModal) {
+                closePlayer();
+            }
+        });
+    </script>
+</body>
+</html>
